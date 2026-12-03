@@ -1,0 +1,37 @@
+#include <iostream>
+#include <string>
+#include <cstdlib>
+int main() {
+	int choice = 0;
+	std::string name;
+	std::string command;
+	while (choice != 3)
+	{
+		std::cout << "\n--- program ender ---\n";
+		std::cout << "1. List running programs\n";
+		std::cout << "2. End a running program\n";
+		std::cout << "3. Quit program ender\n";
+		std::cout << "pick a number: ";
+		std::cin >> choice;
+		if (choice == 1)
+		{
+			system("tasklist");
+		}
+		else if (choice == 2)
+		{
+			std::cout << "Type the program name (for example notepad.exe): ";
+			std::cin >> name;
+			command = "taskkill /IM " + name + " /F";
+			system(command.c_str());
+		}
+		else if (choice == 3)
+		{
+			std::cout << "Bye!\n";
+		}
+		else
+		{
+			std::cout << "Please pick 1,2 or 3.\n";
+		}
+	}
+	return 0;
+}
