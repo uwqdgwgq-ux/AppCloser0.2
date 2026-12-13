@@ -1,0 +1,40 @@
+include <app.bh>
+include <process.bh>
+include <window.bh>
+
+
+fn rows() -> list {
+    var out = [];
+    for p in process::by_memory() {
+        if !p.name.lower().contains(app::get(search).lower()) { continue; }
+        // skip Windows' own processes while the box is ticked
+        if app::get(hide) {
+            if p.path == "" { continue; }
+            if p.path.lower().contains("\\windows\\") { continue; }
+        }
+        out.push([p.name, p.pid, $"{int(p.memory / MB)} MB"]);
+    }
+    return out;
+}
+
+fn refresh() {
+    app::set(table, rows());
+}
+
+app::window("Byte task manager", 569, 476);
+app::row(2);
+let search = app::input("search by name", fn() { refresh(); });
+let hide = app::checkbox("Hide Windows processes", true, fn() { refresh(); });
+let table = app::table(["Name", "PID", "Memory"]);
+app::button("End task", fn() {
+    let row = app::picked(table);
+    if row != null {
+        if window::confirm("End task", $"End {row[0]}?", "Anything unsaved in it will be lost.") {
+            process::run($"taskkill /f /pid {row[1]}");
+            refresh();
+        }
+    }
+});
+refresh();
+app::every(1000, fn() { refresh(); });
+app::run();
